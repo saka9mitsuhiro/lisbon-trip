@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lisbon 5/15-16｜旅程表</title>
+<style>
+  :root {
+    --bg: #faf7f0;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --line: #e8e2d4;
+    --accent: #c8553d;
+    --accent-soft: #f5e1db;
+    --tile: #2c8a7c;
+    --tile-soft: #d8ece8;
+    --gold: #c9a86a;
+    --gold-soft: #fdf6e3;
+    --transit: #5a7ba8;
+    --transit-soft: #e8eef5;
+    --confirmed: #b08512;
+    --confirmed-soft: #fdf3d4;
+    --shadow: 0 1px 3px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 24px 18px 80px; }
+
+  header {
+    text-align: center;
+    padding: 28px 16px 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .header-flag { font-size: 26px; margin-bottom: 4px; }
+  h1 { font-size: clamp(24px, 5vw, 36px); margin: 0 0 4px; letter-spacing: -0.02em; font-weight: 700; }
+  .header-dates { color: var(--muted); font-size: 14px; margin: 0; }
+
+  .user-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; background: var(--paper); border: 1px solid var(--line);
+    padding: 10px 14px; border-radius: 12px; margin-bottom: 16px;
+    box-shadow: var(--shadow); flex-wrap: wrap;
+  }
+  .user-bar label { font-size: 13px; color: var(--muted); }
+  .user-bar input {
+    border: none; background: transparent; font-size: 15px;
+    font-weight: 600; color: var(--ink); padding: 4px 8px;
+    border-radius: 6px; width: 140px;
+  }
+  .user-bar input:focus { outline: 2px solid var(--accent-soft); }
+  .user-stats { font-size: 12px; color: var(--muted); }
+
+  .howto {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 28px;
+    font-size: 13px; box-shadow: var(--shadow);
+  }
+  .howto strong { color: var(--accent); }
+  .howto ul { margin: 6px 0 0; padding-left: 20px; }
+  .howto li { margin-bottom: 2px; }
+
+  .day { margin-bottom: 36px; }
+  .day-banner {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 16px;
+    background: var(--accent); color: white; border-radius: 12px;
+  }
+  .day.day2 .day-banner { background: var(--tile); }
+  .day-label { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; opacity: 0.85; }
+  .day-title { font-size: 20px; font-weight: 700; margin: 2px 0 0; }
+  .day-summary { font-size: 13px; opacity: 0.9; text-align: right; }
+
+  .slot {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 14px; margin-bottom: 14px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .slot-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .slot-time {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.06em; background: var(--accent-soft);
+    padding: 3px 10px; border-radius: 6px; white-space: nowrap;
+  }
+  .day.day2 .slot-time { color: var(--tile); background: var(--tile-soft); }
+  .slot-title { font-size: 16px; font-weight: 700; margin: 0; flex: 1; min-width: 180px; }
+  .slot-tag {
+    font-size: 11px; padding: 2px 9px; border-radius: 999px;
+    font-weight: 600; white-space: nowrap;
+  }
+  .slot-tag.fixed { background: var(--confirmed-soft); color: var(--confirmed); }
+  .slot-tag.choice { background: #eee; color: var(--muted); }
+
+  .slot-body { padding: 16px 18px; }
+
+  .fixed-lead { font-weight: 600; font-size: 15px; margin-bottom: 10px; }
+  .desc-text { color: var(--ink); font-size: 14px; margin-bottom: 10px; line-height: 1.75; }
+  .fact-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .fact {
+    font-size: 12px; color: var(--muted); background: var(--bg);
+    border: 1px solid var(--line); padding: 3px 10px; border-radius: 6px;
+  }
+  .fact strong { color: var(--ink); }
+  .fact a { color: var(--transit); text-decoration: underline; }
+
+  .transit-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px 18px; background: var(--transit-soft);
+    color: var(--transit); font-size: 13px;
+    border-top: 1px solid var(--line); line-height: 1.5;
+  }
+  .transit-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .choice-intro {
+    font-size: 12px; color: var(--muted); margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .leader-badge {
+    background: var(--gold-soft); color: var(--confirmed);
+    padding: 2px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+  }
+
+  .option {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 10px; background: #fcfaf5;
+  }
+  .option.is-leading { border-color: var(--gold); background: var(--gold-soft); }
+  .option-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .option-name { font-size: 15px; font-weight: 700; margin: 0; }
+  .option-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+
+  .option-actions {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap; margin-top: 10px;
+  }
+  .vote-btn {
+    font-size: 12px; padding: 5px 14px; border: 1px solid var(--line);
+    background: var(--paper); border-radius: 999px; cursor: pointer;
+    font-weight: 600; transition: all .15s ease; color: var(--ink); font-family: inherit;
+  }
+  .vote-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .vote-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .day.day2 .vote-btn:hover { border-color: var(--tile); color: var(--tile); }
+  .day.day2 .vote-btn.active { background: var(--tile); border-color: var(--tile); color: white; }
+
+  .option-votes {
+    margin-left: auto; font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .vote-count {
+    font-weight: 700; color: var(--ink); background: var(--paper);
+    padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px;
+  }
+  .option.is-leading .vote-count { background: var(--gold); color: white; border-color: var(--gold); }
+
+  .voter-list { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .voter-pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .day.day2 .voter-pill { background: var(--tile-soft); color: var(--tile); }
+
+  .notes { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .notes-label {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .note-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+  .note-item {
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    padding: 6px 10px; border-radius: 6px; font-size: 13px;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .note-author { font-weight: 700; color: var(--accent); margin-right: 5px; }
+  .day.day2 .note-author { color: var(--tile); }
+  .note-delete {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 12px; padding: 0 4px;
+  }
+  .note-input-row { display: flex; gap: 6px; }
+  .note-input {
+    flex: 1; border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 10px; font-size: 13px; font-family: inherit;
+  }
+  .note-input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .note-add-btn {
+    background: var(--ink); color: white; border: none;
+    border-radius: 8px; padding: 5px 12px;
+    font-size: 13px; cursor: pointer; font-weight: 500;
+  }
+  .note-add-btn:hover { background: var(--accent); }
+
+  .footer-actions {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    justify-content: center; margin-top: 24px;
+    padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .btn-secondary {
+    background: var(--paper); border: 1px solid var(--line);
+    padding: 8px 18px; border-radius: 8px;
+    font-size: 13px; cursor: pointer; color: var(--ink); font-family: inherit;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 14px; padding: 0 20px; }
+
+  @media (max-width: 600px) {
+    .day-summary { text-align: left; }
+    .option-votes { margin-left: 0; }
+    .day-banner { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-flag">🇵🇹</div>
+    <h1>Lisbon 1泊2日</h1>
+    <p class="header-dates">5月15日 (金) 10:20 着 — 5月16日 (土) 11:35 発 ／ 宿: Bairro Alto, R. da Atalaia 221</p>
+  </header>
+
+  <div class="user-bar">
+    <div><label for="userName">あなたの名前:</label>
+    <input id="userName" type="text" placeholder="例: ゆうき" maxlength="12"></div>
+    <div class="user-stats" id="userStats">名前を入れて投票・メモを始めよう</div>
+  </div>
+
+  <div class="howto">
+    <strong>📖 使い方</strong>
+    <ul>
+      <li><strong>確定枠</strong>: 時間・場所が決まっているもの。投票なし。</li>
+      <li><strong>選択枠</strong>: 2〜3候補から投票して1位採用。どの結果でも代替候補があるのでプランに穴は開きません。</li>
+      <li>各枠にメモを残せます。「結果まとめ書き出し」で全員の投票をテキスト出力できます。</li>
+    </ul>
+  </div>
+
+  <section class="day day1">
+    <div class="day-banner">
+      <div>
+        <div class="day-label">DAY 1 — 5月15日 (金)</div>
+        <h2 class="day-title">海と石畳と、大航海時代の余韻</h2>
+      </div>
+      <div class="day-summary">空港 → ベレン → ダウンタウン → 宿 → ディナー</div>
+    </div>
+    <div id="day1-slots"></div>
+  </section>
+
+  <section class="day day2">
+    <div class="day-banner">
+      <div>
+        <div class="day-label">DAY 2 — 5月16日 (土)</div>
+        <h2 class="day-title">丘と路地と、最後の景色</h2>
+      </div>
+      <div class="day-summary">朝カフェ → 散歩 → チェックアウト → 空港</div>
+    </div>
+    <div id="day2-slots"></div>
+  </section>
+
+  <div class="footer-actions">
+    <button class="btn-secondary" onclick="exportSummary()">📋 結果まとめを書き出し</button>
+    <button class="btn-secondary" onclick="resetAll()">🔄 自分の投票・メモをリセット</button>
+  </div>
+  <p class="hint">💡 このHTMLファイルをLINEやメールで友達に送るだけ。各自が名前で投票→「結果まとめ書き出し」でグループに貼れば合意形成しやすい。</p>
+</div>
+
+<script>
+const itinerary = {
+  day1: [
+    {
+      id: 'arrival', time: '10:20', type: 'fixed', tagText: '確定',
+      title: '✈️ リスボン空港 (LIS) 着',
+      lead: 'ウンベルト・デルガード国際空港 到着',
+      desc: `リスボンの空港は市街地からわずか7km。ヨーロッパ主要都市のなかでも際立って街に近い空港で、入国審査→手荷物受取→到着ロビーまで1棟のターミナルで迷わず動ける。
+
+到着後にやっておきたいこと:
+① SIMカード / eSIM: 空港内にNOS・Vodafone・MEOのキャリアショップあり。データ専用SIMなら€10前後で1週間使える。
+② 現金の少額確保: カード払いがほぼどこでも通用するが、小さなカフェや市場では現金が便利。€30〜50程度あれば十分。
+③ 大きな荷物の扱い: コインロッカーは Cais do Sodré 駅にあり。あるいは宿に直接向かって荷物を預けてから観光に出るのもスムーズ。`,
+      facts: [
+        { label: '入国審査+荷物受取', value: '約30〜45分見込み' },
+        { label: '空港→市内 (メトロ)', value: '赤線+青線乗換で約35分・€1.80' },
+        { label: '空港→市内 (タクシー/Uber)', value: '約20分・€15〜20 (渋滞次第)' }
+      ],
+      transit: '空港駅 (Aeroporto) → メトロ 🔴赤線 で Alameda 乗換 → 🔵青線 で Cais do Sodré まで約35分。Cais do Sodré に着いたら次のステップへ。'
+    },
+    {
+      id: 'belem-walk', time: '12:00', type: 'fixed', tagText: '確定',
+      title: '🚶 ベレン地区へ移動・到着',
+      lead: 'Cais do Sodré から Belém まで: メトロ+徒歩',
+      desc: `ベレン (Belém) はポルトガル語で「ベツレヘム」の意。大航海時代、ヴァスコ・ダ・ガマをはじめとする探検家たちはここからテージョ川を下り、世界の海へ漕ぎ出した。修道院も塔も、すべてその黄金期の果実として建てられた。
+
+Cais do Sodré 駅を出てすぐのテージョ川沿いのリベイラ遊歩道 (Ribeira das Naus) を西へ歩く。左手に川、右手に古い倉庫群を見ながら進む全行程約3.5km・徒歩45〜50分。4月25日橋の赤いアーチと対岸のクリスト・レイ像が見えてくる区間は、リスボンの川幅の広さに改めて驚く。
+
+歩きたくない場合の代替: Cais do Sodré からバス727番に乗れば約20分でベレン地区へ。ただし帰路は川沿いを歩くことをおすすめする——方向が変わるだけで印象ががらりと変わる。`,
+      facts: [
+        { label: 'Cais do Sodré → ベレン (徒歩)', value: '川沿い約3.5km・45〜50分' },
+        { label: 'Cais do Sodré → ベレン (バス)', value: '727番で約20分・€2前後' }
+      ]
+    },
+    {
+      id: 'lunch', time: '12:30', type: 'choice', tagText: '投票で決定',
+      title: '🍽️ ランチ',
+      options: [
+        {
+          id: 'lunch-traditional', name: '伝統ポルトガル料理 (リストランテ形式)', tag: '伝統料理',
+          desc: `バカリャウ (塩漬け干し鱈) はポルトガルの国民食で、「365日毎日違う調理法がある」と言われるほど多様。ここでひとつ食べておくと、ポルトガル料理の柱となる食材の理解が深まる。おすすめの注文方法は、バカリャウのグリルまたはロースト + アメイジョアス・ア・ブルハン・パタ (アサリのニンニク&コリアンダー蒸し) の2皿をシェア。ワインはヴィーニョ・ヴェルデ (Vinho Verde) の白をグラスで合わせると完璧。
+
+昼のポルトガル料理レストランは飛び込みで入れることが多い。ベレン地区ならテージョ川を眺めながら食べられるテラス席付きの店を探してみて。
+
+⏱ 所要: 60〜75分`,
+          facts: [
+            { label: '予算目安', value: '€15〜25/人' },
+            { label: '予約', value: '昼は不要なことが多い' },
+            { label: '定番メニュー', value: 'Bacalhau grelhado / Ameijoas à bulhão pato' }
+          ]
+        },
+        {
+          id: 'lunch-quick', name: 'カフェ軽食で時短 (トスタ+コーヒー)', tag: '時短',
+          desc: `修道院とベレンの塔をしっかり回りたいなら、ランチは30分で切り上げる選択肢も賢い。
+
+トスタ・ミスタ (Tosta Mista) はチーズ&ハムのホットサンドで、ポルトガルのカフェの定番メニュー。€3〜4で食べられ、コーヒーと合わせても€5〜7以内に収まる。ベレン地区には川沿いにカフェが点在しており、テラス席で川を眺めながら軽く済ませられる。
+
+直後に元祖エッグタルト (パステイス・デ・ベレン) を食べるので、胃に余裕を残しておく実用的な理由もある。
+
+⏱ 所要: 20〜30分`,
+          facts: [
+            { label: '予算目安', value: '€5〜8/人' },
+            { label: '定番メニュー', value: 'Tosta Mista + Café (エスプレッソ) + Sumo de laranja (生搾りOJ)' }
+          ]
+        },
+        {
+          id: 'lunch-pasteis-first', name: 'パステイス・デ・ベレンを先にランチ代わりに', tag: 'タルト先行',
+          desc: `「どうせ食べるなら混む前の昼前に行ってしまう」という発想。12〜13時台は行列が短い傾向があり (ピークは14〜16時)、イートインで2〜3個食べてコーヒーを合わせれば€5〜7で腹を満たせる。
+
+店内は「迷路のように広い部屋」が複数繋がっており、外から想像するより圧倒的に広い。壁面には製造道具や歴史の写真が並び、博物館的な楽しみもある。
+
+ただし「修道院見学→タルト」という定番の流れが崩れるので、時間の組み立てが少し変則的になる点は覚悟を。
+
+⏱ 所要: 20〜30分`,
+          facts: [
+            { label: '予算目安', value: '€5〜8/人' },
+            { label: 'タルト1個', value: '約€1.50' },
+            { label: '営業時間', value: '毎日 8:00〜21:00' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'jeronimos', time: '14:00', type: 'fixed', tagText: '確定 ★',
+      title: '⛪ ジェロニモス修道院',
+      lead: 'Mosteiro dos Jerónimos — UNESCO世界遺産',
+      desc: `1502年、マヌエル1世がヴァスコ・ダ・ガマのインド航路開拓を記念して建立を命じた修道院。完成まで約100年を要した、ポルトガル建築の最高傑作のひとつ。
+
+【マヌエル様式とは】
+ゴシックとルネサンスを融合しつつ、大航海時代の富と自信を背景に生まれたポルトガル独自の建築様式。特徴は「海」の要素——縄・珊瑚・錨・天球儀 (armillary sphere) が石の装飾として彫り込まれている。内部の柱は棕櫚の木を石に写したかのような有機的な形で、見る角度によって印象が変わる。
+
+【見どころ】
+・回廊 (Claustro): 2層構造の中庭回廊。細部の装飾を1コマずつ追うと1時間でも足りない。上層から見下ろした中庭の構図も美しい。
+・サンタ・マリア教会 (Igreja de Santa Maria): ヴァスコ・ダ・ガマとポルトガルの国民詩人カモンイスの石棺がある。インド航路の発見者と、その偉業を叙事詩に詠んだ詩人が、同じ教会で永遠に眠っている。
+・海側の門 (Porta do Mar): 修道院南側の入り口に施された彫刻密度は修道院全体でも最高峰。ここだけで30分眺めていられる。
+
+⚠️ 事前オンライン予約を強く推奨。繁忙期の現地行列は45〜90分待ち。予約者専用レーンがあり時間を大幅に節約できる。`,
+      facts: [
+        { label: '入場料', value: '€12 (回廊・教会込み)・教会のみ無料' },
+        { label: '営業時間', value: '火〜日 9:30〜17:30 (最終入場17:00)' },
+        { label: '所要時間', value: '60〜90分' },
+        { label: '5/15の曜日', value: '金曜なので月曜休館は問題なし' },
+        { label: '事前予約', value: 'patrimoniocultural.gov.pt', link: 'https://www.patrimoniocultural.gov.pt/' }
+      ],
+      transit: '修道院を出て西へ徒歩約2分でパステイス・デ・ベレン。'
+    },
+    {
+      id: 'pasteis', time: '15:30', type: 'fixed', tagText: '確定 ★',
+      title: '🥮 パステイス・デ・ベレン (元祖エッグタルト)',
+      lead: '1837年創業・レシピ190年間非公開',
+      desc: `修道院からわずか200m。そしてこのタルトは、その修道院から生まれた。
+
+19世紀、修道院の修道女たちは衣服や布の糊づけに大量の卵白を使っていた。余った卵黄の使い道として生まれたのが、砂糖とカスタードクリームを練り込んだこのタルトだった。1820年の自由主義革命で修道院が閉鎖に追い込まれると、修道士たちは近くの砂糖工場にレシピを売り、1837年にここで販売が始まった。
+
+190年近くが経った今も、レシピは外部に漏れていない。製造担当者は就業中に秘密保持契約を結ぶ。完成したタルトがどんな工程を経て作られるかを語れる人間は、世界に数人しかいない。だからこそ「本物」は今日もここだけで食べられる。
+
+【食べ方】 必ずアツアツのうちに。粉糖とシナモンを好みでかけて。コーヒーは bica (ビカ = ポルトガル式エスプレッソ) と合わせるのが正統。テイクアウト列とイートイン列が別になっており、イートインは奥に広大な部屋が続いていて意外と座れる。`,
+      facts: [
+        { label: 'タルト1個', value: '約€1.50' },
+        { label: '営業時間', value: '毎日 8:00〜21:00' },
+        { label: '所要時間', value: '20〜30分' },
+        { label: '修道院からの距離', value: '徒歩約2分 (西へ)' }
+      ],
+      transit: 'パステイスを出て北へ徒歩約5分でベレンの塔エリア。川沿いの遊歩道を歩く。'
+    },
+    {
+      id: 'belem-tower', time: '16:15', type: 'fixed', tagText: '確定',
+      title: '🗼 ベレンの塔 + 発見のモニュメント',
+      lead: 'Torre de Belém & Padrão dos Descobrimentos',
+      desc: `【ベレンの塔 / Torre de Belém】
+1516〜1521年に建造されたマヌエル様式の塔。もともとはテージョ川の中洲に建ち、対岸の要塞と合わせてリスボン港を守る砲台として機能していた (その後の土砂堆積で岸続きになった)。外壁全体にマヌエル様式の装飾が彫り込まれており、特にテラスの欄干に並ぶ天球儀と修道士の彫刻群、そしてアフリカ原産のサイの石像 (当時のポルトガルにとってアフリカは「異国の象徴」だった) が見どころ。
+
+塔の内部は5層で最上階から360°の眺望が得られるが、⚠️ 2024年から改修工事中のため2026年5月時点での内部見学可否は要確認。外観・周辺の眺めだけでも撮影スポットとして申し分ない。
+
+【発見のモニュメント / Padrão dos Descobrimentos】
+ベレンの塔から川沿いを東へ徒歩5分。1960年、エンリケ航海王子の没後500年を記念して建てられた高さ52mの石像群。舳先 (へさき) の形をしたモニュメントの先頭に立つ航海王子の後ろに、ヴァスコ・ダ・ガマ、マゼラン、カブラルら33人の探検家・宣教師・芸術家が続く。足元の石畳に埋め込まれた巨大な世界地図には、ポルトガルが各地に到達した年代が刻まれており、じっくり見ると大航海時代の全体像が見えてくる。`,
+      facts: [
+        { label: 'ベレンの塔 入場料', value: '€8 (工事中は外観のみ・無料)' },
+        { label: '発見のモニュメント', value: '€10 (内部・展望台あり)' },
+        { label: '2塔間の距離', value: '徒歩約5分' },
+        { label: '所要時間合計', value: '40〜60分' }
+      ],
+      transit: '発見のモニュメントから東へ川沿いを歩き、Cais do Sodré 方向へ戻る (約40〜45分徒歩)。または途中でバス727番を拾っても。Cais do Sodré から 🔵メトロ青線で Baixa-Chiado 駅 (2駅・約5分)。Baixa-Chiado 駅から宿 (R. da Atalaia 221) まで徒歩約5分。'
+    },
+    {
+      id: 'checkin', time: '18:30', type: 'fixed', tagText: '確定',
+      title: '🏨 宿チェックイン + 休憩',
+      lead: 'R. da Atalaia 221, 1200-459 Lisboa (Bairro Alto)',
+      desc: `バイロ・アルト (Bairro Alto = 「高い地区」) はリスボンの丘の上に広がる古い住宅街。17世紀に整備された碁盤の目状の路地が今も残り、昼間は洗濯物がはためく静かな住宅地、夜はタスカ (居酒屋風食堂) とバーが灯りをともして賑わう二面性がある。ファド (fado) の発祥地のひとつでもある。
+
+ファドとは: ポルトガル語で「運命」を意味する語から来た音楽ジャンル。哀愁を帯びた歌声と、ポルトガルギター (guitarra portuguesa) の独特の響き。「サウダーデ (saudade)」——過去や不在のものへの郷愁と甘い悲しみが入り混じった感情——を表現するといわれる。ユネスコの無形文化遺産に登録されている。
+
+チェックイン後に余裕があれば: 宿から徒歩3分のサンタ・カタリナ展望台 (Miradouro de Santa Catarina) でテージョ川と4月25日橋を眺めながら夕暮れを。地元の若者がビールや缶ワインを持ち寄る、観光地化されていない展望台。`,
+      facts: [
+        { label: '最寄り駅', value: 'Baixa-Chiado (🔵青線) 徒歩約5分' },
+        { label: 'サンタ・カタリナ展望台', value: '徒歩3分・無料・いつでも入れる' }
+      ]
+    },
+    {
+      id: 'dinner', time: '20:00', type: 'choice', tagText: '投票で決定',
+      title: '🦐 ディナー',
+      options: [
+        {
+          id: 'dinner-ramiro', name: 'Cervejaria Ramiro (セルベジャリア・ハミロ)', tag: 'シーフード王道',
+          desc: `1956年創業。リスボニスタ (リスボン市民) も観光客も一緒に並ぶ、リスボンのシーフードを語るうえで外せない店。高い天井、年季の入ったアズレージョのタイル、白衣のウェイターが運ぶ大皿——この空間ごとが食体験。
+
+【必ず頼むべき3皿】
+① ガンバス・ア・ギリョ (Gambas à Guilho): ガーリックとオリーブオイルで炒めた巨大な赤エビ。殻を剥いた後のスープをパンに浸して食べるまでが正式な流儀。
+② ペルシャ・ゴム (Percebes = フジツボ): 見た目のインパクトが強いが、磯の凝縮した旨味が詰まった珍味。ポルトガルの海の味。
+③ プレゴ (Prego): 〆に食べるビーフステーキをパンに挟んだもの。「シーフードの後にステーキ」というのがハミロ流のフィナーレ。
+
+宿からタクシー/Uberで約10分・€8〜12。帰りも同様。予算は飲み物込みで€40〜60/人。`,
+          facts: [
+            { label: '予算', value: '€40〜60/人 (飲み物込み)' },
+            { label: '予約', value: '要予約 (1〜2週間前推奨)' },
+            { label: '宿からの距離', value: 'タクシー/Uber 10分 or 徒歩25分' },
+            { label: '定休日', value: '月曜 (5/15は金曜なのでOK)' }
+          ]
+        },
+        {
+          id: 'dinner-bairro', name: 'バイロ・アルトのタスカをハシゴ', tag: '路地裏ハシゴ',
+          desc: `宿の周囲500m圏内に、小さなタスカ (tasca = 伝統的な居酒屋食堂) が密集している。予約不要・小皿をシェア・ワインがカラフェ (水差し) で頼めるスタイルで、1軒あたり1〜2皿食べてから次の店へ移動するハシゴが楽しい。
+
+ペティスコス (petiscos = ポルトガル版タパス) でおすすめの小皿:
+・アメイジョアスのバターソース煮 (Amêijoas na cataplana)
+・タコのグリル (Polvo à lagareiro)
+・チョウリソのアルコール焼き (Chouriço a bombeiro): テーブルで炎が上がる演出付き
+
+締めはバイロ・アルトのバーでジンジャ (ginjinha = さくらんぼのリキュール)。小さなチョコレートのカップに注いで飲む。これがリスボンの夜の正しい終わり方。`,
+          facts: [
+            { label: '予算', value: '€20〜35/人 (2〜3軒合計)' },
+            { label: '予約', value: '不要 (早めに並ぶのがコツ)' },
+            { label: '宿からの距離', value: '徒歩0〜5分' },
+            { label: 'コツ', value: '19:30〜に早めにスタートして混む前に確保' }
+          ]
+        },
+        {
+          id: 'dinner-cevicheria', name: 'A Cevicheria (ア・セビチェリア)', tag: 'モダン海鮮',
+          desc: `プリンシペ・レアル地区 (宿から徒歩10分) にある、リスボンで最も予約が取りにくい人気店のひとつ。シェフ Kiko Martins がポルトガルの新鮮な魚介をペルー料理のセビーチェ技法で調理するというユニークなコンセプト。
+
+柑橘とコリアンダーを効かせた白身魚のセビーチェ、タコとじゃがいもの温製サラダなど、伝統的なポルトガル料理とは一線を画した皿が続く。天井からぶら下がる巨大なタコのオブジェが目印。
+
+⚠️ 予約は数週間前から満席になることが多い。予約なしで行く場合は 18:30〜19:00 に並び始めること。`,
+          facts: [
+            { label: '予算', value: '€35〜50/人' },
+            { label: '予約', value: '要予約・直前は非常に厳しい' },
+            { label: '宿からの距離', value: '徒歩約10分' }
+          ]
+        }
+      ]
+    }
+  ],
+
+  day2: [
+    {
+      id: 'breakfast', time: '08:00', type: 'choice', tagText: '投票で決定',
+      title: '☕ 朝食カフェ',
+      options: [
+        {
+          id: 'cafe-manteigaria', name: 'Manteigaria (マンテイガリア)', tag: '焼きたてナタ',
+          desc: `宿から徒歩約3分 (Rua do Loreto 2)。ベレン以外でナタを食べるなら、リスボン市民が最も支持する店のひとつ。ガラス越しに職人がタルトを成形・焼く工程を見ながら食べられる。オーブンから出てきた直後の香りが漂ってくる距離感。
+
+マンテイガリアのナタはベレンのものとは明確に違う——生地の層の枚数、カスタードの甘さと焦げ目のバランス、皮のサクサク感の持続時間。どちらが好きかは人によって分かれる。昨日ベレンで食べた印象と比べながら食べると2倍楽しい。
+
+立ち食いカウンター中心なので回転が速く、朝イチも混まずに食べられる。コーヒーは bica (エスプレッソ) €0.80〜、ナタ €1.50〜。`,
+          facts: [
+            { label: '宿からの距離', value: '徒歩約3分' },
+            { label: '営業時間', value: '8:00〜深夜' },
+            { label: '予算', value: '€4〜6/人' }
+          ]
+        },
+        {
+          id: 'cafe-benard', name: 'Pastelaria Bénard (パスタリア・ベナール)', tag: '老舗パスタリア',
+          desc: `宿から徒歩約5分 (Rua Garrett 104)。1868年創業の老舗パスタリア。シアードのメインストリート、ルア・ガレット沿いに面しており、石畳の通りを眺めながら大理石のテーブルで朝食が取れる。
+
+クロワッサン系よりも、ポルトガル伝統の焼き菓子——バタースコッチ風のボロ・デ・アローシュや、しっとりしたスポンジのポン・デ・ロー——が充実。コーヒーはガロン (galão = ミルク多めのカフェラテ) が合う。
+
+「観光地の中の、観光客に媚びていない老舗」というリスボンらしい空気感。早めに行けば地元の常連客と一緒に静かな朝を過ごせる。隣にある世界最古の現役書店 Bertrand もセットで覗いてから散歩に出発するのがおすすめのコース。`,
+          facts: [
+            { label: '宿からの距離', value: '徒歩約5分' },
+            { label: '営業時間', value: '8:00〜20:00' },
+            { label: '予算', value: '€5〜8/人' }
+          ]
+        },
+        {
+          id: 'cafe-padaria', name: 'A Padaria Portuguesa (チェーン系パン屋)', tag: '安定・テラス席',
+          desc: `宿から徒歩約4分 (Praça Luís de Camões 44)。ポルトガル全土展開のチェーンだが品質が安定しており、旅行者が使いやすい。カモンイス広場 (Praça Luís de Camões) を眺めるテラス席があり、開放感がある。
+
+メニューはシンプル——コーヒー・クロワッサン (チョコ&ピスタチオのものが人気)・トスタ・生搾りオレンジジュース。ポルトガルの「普通の朝食」を体験するには最適。チェーンならではの「迷わず注文できる」という精神的な余裕が、バタバタの出発朝には案外ありがたい。`,
+          facts: [
+            { label: '宿からの距離', value: '徒歩約4分' },
+            { label: '営業時間', value: '7:00〜19:30' },
+            { label: '予算', value: '€5〜8/人' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'walk', time: '08:45', type: 'choice', tagText: '投票で決定',
+      title: '🚶 朝の散歩 (45〜50分コース)',
+      options: [
+        {
+          id: 'walk-miradouro', name: 'サン・ペドロ・デ・アルカンタラ展望台', tag: '絶景',
+          desc: `宿から徒歩約7分 (坂を少し上る)。バイロ・アルトの丘の縁に突き出した展望台。眼下にはグラサ・モウラリア地区の赤い屋根、遠くにサン・ジョルジェ城、さらにテージョ川まで見渡せるパノラマ。
+
+展望台は上段・下段の2層。上段は川まで視界が開けた広いテラス、下段は木陰のある庭園でベンチがある。「地元民が朝のコーヒーを持ってくる展望台」として知られ、観光地然としていない穏やかな空気が魅力。
+
+リスボンの展望台はどこでも混みやすいが、早朝8〜9時台ならほぼ貸し切りに近い状態。東から差し込む朝の光が城と街並みを黄金色に染める時間帯は、逆光にならずに撮影できる数少ない条件が揃う。
+
+往路の坂が少し急なので、帰路は別ルートで緩やかに下ってくると足への負担が少ない。`,
+          facts: [
+            { label: '宿からの距離', value: '徒歩約7分 (坂あり)' },
+            { label: '入場料', value: '無料・24時間開放' },
+            { label: '所要時間 (往復+滞在)', value: '30〜40分' }
+          ]
+        },
+        {
+          id: 'walk-carmo', name: 'カルモ修道院外観 + シアード散歩', tag: '歴史散歩',
+          desc: `宿から徒歩約10分。ポルトガル史上最大の悲劇のひとつ、1755年リスボン大地震の傷跡が建物そのものに今も刻まれている場所。
+
+【1755年リスボン大地震】 万聖節 (11月1日) の朝9時40分。人々が教会に集まっていた時間帯を狙うかのように、M8.5〜9.0とも言われる巨大地震がリスボンを直撃した。続く津波と火災で市街地の85%以上が壊滅。死者は2万〜10万人と推定される。当時のリスボンはヨーロッパ有数の豊かな都市であり、大航海時代の黄金期の遺産が一瞬で灰燼に帰した。
+
+14世紀建造のカルモ修道院は、この地震で天井が崩落。以来270年間、屋根なしのまま「廃墟」として保存されている。現在は考古学博物館として内部が公開されているが、外観だけでも十分——空に向かって開いた石のアーチが、失われた豊かさと壊滅的な被害の両方を物語る。
+
+帰路は Rua Garrett を通る。Bertrand書店 (Livraria Bertrand、1732年創業、ギネス認定の世界最古の現役書店) にも立ち寄りを。`,
+          facts: [
+            { label: '宿からの距離', value: '徒歩約10分' },
+            { label: '外観', value: '無料・いつでも見られる' },
+            { label: '内部 (博物館)', value: '€5・10:00〜19:00 (日曜休)' },
+            { label: '所要時間', value: '外観+Bertrand散歩込みで40〜50分' }
+          ]
+        },
+        {
+          id: 'walk-saoroque', name: 'サン・ロケ教会 (内部見学)', tag: '隠れ名所',
+          desc: `宿から徒歩約5分。外観は16世紀のポルトガルによくある白漆喰のシンプルな教会。だが扉を開けた瞬間、その落差に誰もが絶句する。
+
+金箔・大理石・モザイク・ラピスラズリ——イタリアのバロック最高峰の素材を惜しげもなく使った礼拝堂が、狭い身廊の両脇に8つ並んでいる。なかでも「洗礼者ヨハネの礼拝堂 (Capella de São João Baptista)」は別格。ローマで製作され、教皇に祝福を受けてから船に積まれてリスボンまで運ばれてきた。石材・金属・モザイクすべてがイタリア製で、当時の建設費は現代換算で数十億円とも言われる。
+
+ポルトガル建築の美学は「地味な外観・豪華な内部」の対比にある——アズレージョ (青いタイル装飾) が建物の外ではなく内側に貼られているのも同じ発想。サン・ロケはその極致。
+
+朝10時開門なので、先に朝食を済ませてから訪れることになる (時間的にちょうど合う)。`,
+          facts: [
+            { label: '宿からの距離', value: '徒歩約5分' },
+            { label: '入場料', value: '教会無料・博物館€2.50' },
+            { label: '営業時間', value: '月 13:00〜 / 火〜土 10:00〜 / 日 10:00〜' },
+            { label: '所要時間', value: '30〜40分' },
+            { label: '注意', value: '10:00開門のため朝食を先に済ませてから' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'checkout', time: '09:35', type: 'fixed', tagText: '確定',
+      title: '🧳 宿に戻る → チェックアウト',
+      lead: '荷物ピックアップ + 出発準備',
+      desc: `散歩から宿に戻り、荷物をまとめてチェックアウト。
+
+出発前チェックリスト:
+□ パスポート・搭乗券
+□ 充電器・変換プラグ (ポルトガルはCタイプ・220V)
+□ お土産の荷造り (液体物・ワインは受託手荷物へ)
+□ 水分補給
+
+空港へはメトロが最も時間が読める。タクシー/Uberは朝でも渋滞する可能性があり、フライト前は特にリスク。Baixa-Chiado 駅はエレベーターあり。`,
+      facts: [
+        { label: '宿→Baixa-Chiado駅', value: '徒歩約5分' },
+        { label: 'Baixa-Chiado→空港 (メトロ)', value: '🔵青線→São Sebastião乗換→🔴赤線 Aeroporto・計約30分・€1.80' },
+        { label: '別手段', value: 'Uber/タクシーで直行約20分・€12〜18 (渋滞リスクあり)' }
+      ],
+      transit: 'フライト 11:35 の80分前 = 10:15 空港着を目標に。メトロで行く場合、9:40〜9:45に Baixa-Chiado を出発すれば十分間に合う。'
+    },
+    {
+      id: 'airport-dep', time: '10:15', type: 'fixed', tagText: '確定',
+      title: '✈️ リスボン空港 → 11:35 出発',
+      lead: 'チェックイン・保安検査・搭乗',
+      desc: `EU圏内の便なら保安検査は通常15〜25分。ただし土曜朝は混雑する傾向があるため、10:15空港着を目標にすると余裕を持てる。
+
+空港内でのお土産まとめ買い:
+・サーディン缶: ポルトガルは世界有数のイワシの漁獲国。デザイン缶がカラフルでお土産として最強。年代物のビンテージ缶も売られている。
+・ポートワイン (Porto): 液体なので機内持ち込み不可。受託手荷物に入れるか、保安検査後の免税エリアで購入を。
+・パステル・デ・ナタ: 空港内のカフェでも販売あり。賞味期限2〜3日なので当日購入でちょうどいい。持ち帰ってレンジで温めると現地の8割くらいの美味しさは再現できる。
+
+リスボンから帰る飛行機のなかで、ファドの曲をひとつ聞いてみてほしい。着く前と、全然違って聴こえるはずだから。`,
+      facts: [
+        { label: 'フライト', value: '11:35 LIS 発' },
+        { label: '推奨空港着', value: '10:15 (フライト80分前)' },
+        { label: '保安検査', value: 'EU便・土曜朝は15〜30分見込み' }
+      ]
+    }
+  ]
+};
+
+// ================================================================
+// STORAGE
+// ================================================================
+const KEY = 'lisbon_v3';
+function getData() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return { user: d.user || '', votes: d.votes || {}, notes: d.notes || {} };
+  } catch(e) { return { user: '', votes: {}, notes: {} }; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+let data = getData();
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function nl2br(s) { return esc(s).replace(/\n/g, '<br>'); }
+function getVotes(id) { return data.votes[id] || []; }
+function getUserVote(slot) {
+  if (!data.user || slot.type !== 'choice') return null;
+  for (const o of slot.options) if (getVotes(o.id).includes(data.user)) return o.id;
+  return null;
+}
+function getLeader(slot) {
+  if (slot.type !== 'choice') return null;
+  let max = -1, ldr = null;
+  for (const o of slot.options) { const c = getVotes(o.id).length; if (c > max) { max = c; ldr = o.id; } }
+  return max > 0 ? ldr : null;
+}
+function getNotes(id) { return data.notes[id] || []; }
+
+function renderFacts(facts) {
+  if (!facts?.length) return '';
+  return `<div class="fact-row">${facts.map(f =>
+    `<span class="fact">${f.link
+      ? `<strong>${esc(f.label)}:</strong> <a href="${esc(f.link)}" target="_blank" rel="noopener">リンク ↗</a>`
+      : `<strong>${esc(f.label)}:</strong> ${esc(f.value)}`}</span>`
+  ).join('')}</div>`;
+}
+
+function renderNotes(slotId) {
+  const ns = getNotes(slotId);
+  return `<div class="notes">
+    <div class="notes-label">💬 この枠へのメモ</div>
+    <div class="note-list">${ns.map((n, i) =>
+      `<div class="note-item"><span><span class="note-author">${esc(n.author)}:</span>${esc(n.text)}</span>${
+        n.author === data.user ? `<button class="note-delete" onclick="delNote('${slotId}',${i})">✕</button>` : ''
+      }</div>`).join('')}</div>
+    <div class="note-input-row">
+      <input class="note-input" type="text" placeholder="メモ追加（要予約・遅刻するかも等）" maxlength="120"
+        onkeydown="if(event.key==='Enter') addNote('${slotId}', this)">
+      <button class="note-add-btn" onclick="addNote('${slotId}', this.previousElementSibling)">追加</button>
+    </div>
+  </div>`;
+}
+
+function renderFixed(s) {
+  return `<div class="slot">
+    <div class="slot-header">
+      <span class="slot-time">${esc(s.time)}</span>
+      <h3 class="slot-title">${esc(s.title)}</h3>
+      <span class="slot-tag fixed">${esc(s.tagText)}</span>
+    </div>
+    <div class="slot-body">
+      <div class="fixed-lead">${esc(s.lead)}</div>
+      <div class="desc-text">${nl2br(s.desc)}</div>
+      ${renderFacts(s.facts)}
+      ${renderNotes(s.id)}
+    </div>
+    ${s.transit ? `<div class="transit-row"><span class="transit-icon">🚇</span><span>${esc(s.transit)}</span></div>` : ''}
+  </div>`;
+}
+
+function renderOpt(opt, isUser, isLead, slotId) {
+  const voters = getVotes(opt.id);
+  return `<div class="option ${isLead ? 'is-leading' : ''}">
+    <div class="option-head">
+      <h4 class="option-name">${esc(opt.name)}</h4>
+      <span class="option-tag">${esc(opt.tag)}</span>
+    </div>
+    <div class="desc-text">${nl2br(opt.desc)}</div>
+    ${renderFacts(opt.facts)}
+    <div class="option-actions">
+      <button class="vote-btn ${isUser ? 'active' : ''}" onclick="vote('${slotId}','${opt.id}')">
+        ${isUser ? '✓ これに投票中' : '👍 これに投票'}
+      </button>
+      <span class="option-votes"><span class="vote-count">${voters.length}</span><span>票</span></span>
+    </div>
+    ${voters.length ? `<div class="voter-list">${voters.map(v => `<span class="voter-pill">${esc(v)}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function renderChoice(s) {
+  const uv = getUserVote(s), ldr = getLeader(s);
+  const ldrName = ldr ? s.options.find(o => o.id === ldr).name.split(' (')[0] : null;
+  return `<div class="slot">
+    <div class="slot-header">
+      <span class="slot-time">${esc(s.time)}</span>
+      <h3 class="slot-title">${esc(s.title)}</h3>
+      <span class="slot-tag choice">${esc(s.tagText)}</span>
+    </div>
+    <div class="slot-body">
+      <div class="choice-intro">
+        <span>候補から1つ選んで投票（変更可・何票でも代替あり）</span>
+        ${ldrName ? `<span class="leader-badge">👑 現リード: ${esc(ldrName)}</span>` : ''}
+      </div>
+      ${s.options.map(o => renderOpt(o, uv === o.id, ldr === o.id, s.id)).join('')}
+      ${renderNotes(s.id)}
+    </div>
+    ${s.transit ? `<div class="transit-row"><span class="transit-icon">🚇</span><span>${esc(s.transit)}</span></div>` : ''}
+  </div>`;
+}
+
+function renderAll() {
+  ['day1','day2'].forEach(dk => {
+    document.getElementById(`${dk}-slots`).innerHTML =
+      itinerary[dk].map(s => s.type === 'fixed' ? renderFixed(s) : renderChoice(s)).join('');
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const tv = Object.values(data.votes).reduce((s, a) => s + a.length, 0);
+  const tn = Object.values(data.notes).reduce((s, a) => s + a.length, 0);
+  document.getElementById('userStats').textContent =
+    data.user ? `${data.user} さん参加中 · ${tv}票 / ${tn}メモ` : '名前を入れて投票・メモを始めよう';
+}
+
+function vote(slotId, optId) {
+  if (!data.user) { alert('まず上の欄に名前を入れてね'); document.getElementById('userName').focus(); return; }
+  const slot = [...itinerary.day1,...itinerary.day2].find(s => s.id === slotId);
+  if (!slot || slot.type !== 'choice') return;
+  const wasVoted = (data.votes[optId] || []).includes(data.user);
+  slot.options.forEach(o => { data.votes[o.id] = (data.votes[o.id] || []).filter(n => n !== data.user); });
+  if (!wasVoted) { if (!data.votes[optId]) data.votes[optId] = []; data.votes[optId].push(data.user); }
+  save(); renderAll();
+}
+
+function addNote(slotId, el) {
+  if (!data.user) { alert('まず上の欄に名前を入れてね'); document.getElementById('userName').focus(); return; }
+  const t = el.value.trim(); if (!t) return;
+  if (!data.notes[slotId]) data.notes[slotId] = [];
+  data.notes[slotId].push({ author: data.user, text: t, ts: Date.now() });
+  save(); renderAll();
+}
+
+function delNote(slotId, i) {
+  if (data.notes[slotId]) { data.notes[slotId].splice(i, 1); save(); renderAll(); }
+}
+
+function resetAll() {
+  if (!confirm('このブラウザに保存された投票・メモを全部消します。よろしい？')) return;
+  localStorage.removeItem(KEY); data = getData();
+  document.getElementById('userName').value = ''; renderAll();
+}
+
+function exportSummary() {
+  let out = '=== Lisbon 5/15-16 旅程 投票まとめ ===\n';
+  const labels = { day1: 'DAY 1 (5/15 金)', day2: 'DAY 2 (5/16 土)' };
+  for (const [dk, slots] of Object.entries(itinerary)) {
+    out += `\n--- ${labels[dk]} ---\n`;
+    slots.forEach(s => {
+      out += `\n[${s.time}] ${s.title}\n`;
+      if (s.type === 'fixed') {
+        out += `  ▸ ${s.lead} (確定)\n`;
+      } else {
+        const ranked = [...s.options]
+          .map(o => ({ name: o.name.split(' (')[0], c: getVotes(o.id).length, v: getVotes(o.id) }))
+          .sort((a, b) => b.c - a.c);
+        ranked.forEach((r, i) => {
+          out += `  ${i===0&&r.c>0?'👑 ':'   '}${r.name}: ${r.c}票${r.v.length?' ['+r.v.join(', ')+']':''}\n`;
+        });
+      }
+      const ns = getNotes(s.id);
+      if (ns.length) { out += `  💬 メモ:\n`; ns.forEach(n => { out += `    - ${n.author}: ${n.text}\n`; }); }
+    });
+  }
+  out += '\n=== 以上 ===\n';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(out)
+      .then(() => alert('クリップボードにコピーしました！\n\n' + out.slice(0,400) + (out.length>400?'\n...':'')))
+      .catch(() => prompt('コピーしてね:', out));
+  } else { prompt('コピーしてね:', out); }
+}
+
+document.getElementById('userName').value = data.user;
+document.getElementById('userName').addEventListener('input', e => {
+  data.user = e.target.value.trim().slice(0,12); save(); updateStats();
+});
+document.getElementById('userName').addEventListener('blur', renderAll);
+renderAll();
+</script>
+</body>
+</html>
